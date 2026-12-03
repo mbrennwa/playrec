@@ -1666,6 +1666,12 @@ void exitFunc(void) {
     mexPrintf("Running playrec exitFunc...\n");
 #endif
 
+    /* Forget the error of the last call (e.g. a failed 'init'), so that it
+     * is not reported again (and does not abort Octave) when the mex file is
+     * unloaded at exit.
+     */
+    lastPaError = paNoError;
+
     /* Let freeStreamInfoStruct handle the closing of PortAudio */
     freeStreamInfoStruct(&_pstreamInfo);
 
@@ -1678,7 +1684,15 @@ void exitFunc(void) {
 
     CLEARSTATE(BASIC_INIT);
 
-    abortIfPAErr("PortAudio error during exitFunc");
+    /* Report an error while closing PortAudio, but do not raise it: raising
+     * an error while the mex file is unloaded (e.g. when Octave exits) aborts
+     * Octave.
+     */
+    if(lastPaError != paNoError) {
+        mexPrintf("playrec: PortAudio error during exitFunc {PortAudio Error [%d]: %s}\n",
+                  lastPaError, Pa_GetErrorText(lastPaError));
+        lastPaError = paNoError;
+    }
 }
 
 /*

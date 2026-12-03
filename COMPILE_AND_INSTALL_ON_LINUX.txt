@@ -25,6 +25,16 @@ which creates playrec/lib/portaudio/:
 	...
 If the suggested PortAudio installation directory is empty ([]), PortAudio was not found
 in playrec/lib/portaudio/; check the PortAudio step above.
+playrec.mex is placed in the playrec folder, also if Octave runs in another directory.
+
+- To compile without questions (e.g. from an installer script), use the defaults
+(PortAudio found in playrec/lib/, debug and verbose mode off, case sensitive names):
+	>> compile_playrec_octave_linux_mataa('noninteractive')
+or from the shell:
+	octave --eval "addpath('path/to/playrec'); compile_playrec_octave_linux_mataa('noninteractive')"
+Octave then exits with a non-zero status if the build fails. Options can be given as
+name/value pairs, in both modes: 'portaudio_path', 'debug', 'verbose', 'case_insensitive',
+e.g. compile_playrec_octave_linux_mataa('noninteractive', 'verbose', 1).
 
 - Once Playrec is compiled successfully, check if it is working:
 	>> playrec('about')

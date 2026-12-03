@@ -1,7 +1,14 @@
 Compiling and installing PlayRec on Linux for use with GNU Octave and MATAA with ALSA only
 
-- Get PlayRec from https://github.com/mbrennwa/playrec --> pa_stable_v190700_20210406.tgz
-(the newer stuff on GitHub may cause trouble). Extract the tgz archive to playrec/lib/portaudio/
+- Get PlayRec from https://github.com/mbrennwa/playrec
+
+- Get the PortAudio source code, which is not included in the PlayRec repository.
+Download pa_stable_v190700_20210406.tgz from https://files.portaudio.com/archives/
+(newer PortAudio versions may cause trouble) and extract it to playrec/lib/,
+which creates playrec/lib/portaudio/:
+	cd path/to/playrec
+	wget https://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz
+	tar -xzf pa_stable_v190700_20210406.tgz -C lib
 
 - Install dependencies: octave-dev, libasound2-dev
 
@@ -16,6 +23,8 @@ Compiling and installing PlayRec on Linux for use with GNU Octave and MATAA with
 	Use case insensitive function names [N]: 
 	Building mex with following arguments:
 	...
+If the suggested PortAudio installation directory is empty ([]), PortAudio was not found
+in playrec/lib/portaudio/; check the PortAudio step above.
 
 - Once Playrec is compiled successfully, check if it is working:
 	>> playrec('about')

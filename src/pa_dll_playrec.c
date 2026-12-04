@@ -38,6 +38,29 @@
 #include <string.h>
 #include <stdio.h>
 
+#if defined(PA_USE_ALSA) && !defined(DEBUG)
+/*
+ * While PortAudio initialises, its ALSA host API probes all PCMs in the ALSA
+ * configuration (front, surround51, iec958, hdmi, modem, ...). On many systems
+ * some of them do not exist for some cards, and libasound prints an error
+ * message for each one (dozens of lines on every initialisation). The
+ * messages are harmless, so they are suppressed during Pa_Initialize. They
+ * are still shown in DEBUG builds, and errors after initialisation (e.g. when
+ * opening a stream) are not affected.
+ */
+#include <alsa/asoundlib.h>
+static void silentAlsaErrorHandler(const char *file, int line,
+                                   const char *function, int err,
+                                   const char *fmt, ...) {
+    (void)file; (void)line; (void)function; (void)err; (void)fmt;
+}
+#define QUIET_ALSA_BEGIN() snd_lib_error_set_handler(silentAlsaErrorHandler)
+#define QUIET_ALSA_END() snd_lib_error_set_handler(NULL)
+#else
+#define QUIET_ALSA_BEGIN()
+#define QUIET_ALSA_END()
+#endif
+
 /*
  * States are used to ensure code is only run when it will not cause problems
  * Multiple states can be set at one time by using single bits for each state
@@ -1557,6 +1580,7 @@ bool mexFunctionCalled(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[
     lastPaError = paNoError;
 
     if(_currentState==0) {
+        PaError initErr;
         /* initialise PortAudio and register exit function */
 #ifdef DEBUG
         mexPrintf("First call to function...\n");
@@ -1566,7 +1590,10 @@ bool mexFunctionCalled(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[
          * becase the terminate must occur before displaying the
          * error message
          */
-        if(checkPAErr(Pa_Initialize())!=paNoError) {
+        QUIET_ALSA_BEGIN();
+        initErr = Pa_Initialize();
+        QUIET_ALSA_END();
+        if(checkPAErr(initErr)!=paNoError) {
             checkPAErr(Pa_Terminate());
             abortIfPAErr("Failed to initialise PortAudio...Terminating");
         }
